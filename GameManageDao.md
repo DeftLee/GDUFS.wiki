@@ -122,7 +122,120 @@ public class CreateGameDao {
 			
 		}
 	}
+
+//主办方与球队私下谈妥，直接把某支队加入到某个比赛中，审核状态为已审核
+	public boolean addTeam2(String gameName,String teamName) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		String sql = "insert into gdufs.teamgame values('"+gameName+"','"+teamName+"','存活','','已审核');";
+		
+		try {
+			stat = con.prepareStatement(sql);
+			int i = stat.executeUpdate();
+			if(i<=0) {
+				return false;
+			}
+			else {
+				return true;
+			}
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return false;
+		} finally {
+			
+		}
+	}
+
+//主办方邀请球队参加比赛
+	public boolean applyA(String gameName,String teamName,String hold) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		String sql = "insert into gdufs.things values('"+gameName+"','"+teamName+"','"+hold+"','邀请');";
+		
+		try {
+			stat = con.prepareStatement(sql);
+			int i = stat.executeUpdate();
+			if(i>0) {
+				return true;
+			}
+			else {
+				return false;
+			}
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return false;
+		} finally {
+			
+		}
+	}
 	
+	//球队报名参加某项比赛
+	public boolean applyB(String gameName,String teamName,String hold) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		String sql = "insert into gdufs.things values('"+gameName+"','"+teamName+"','"+hold+"','报名');";
+		
+		try {
+			stat = con.prepareStatement(sql);
+			int i = stat.executeUpdate();
+			if(i>0) {
+				return true;
+			}
+			else {
+				return false;
+			}
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return false;
+		} finally {
+			
+		}
+	}
+
+//主办方进入主页时显示待处理的比赛报名
+	public ArrayList getThings1(String hold) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		ArrayList list = new ArrayList();
+		String sql = "select * from gdufs.things where hold='"+hold+"' and type='报名';";
+		
+		try {
+			stat = con.prepareStatement(sql);
+			ResultSet rs = stat.executeQuery();
+			while(rs.next()) {
+				list.add(rs.getString("teamName"));
+			}
+			return list;
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return null;
+		} finally {
+			
+		}
+	}
+	
+	//球队进入主页时显示待处理的赛事邀请信息
+	public ArrayList getThings2(String teamName) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		ArrayList list = new ArrayList();
+		String sql = "select * from gdufs.things where teamName='"+teamName+"' and type='邀请';";
+		
+		try {
+			stat = con.prepareStatement(sql);
+			ResultSet rs = stat.executeQuery();
+			while(rs.next()) {
+				list.add(rs.getString("gameName"));
+			}
+			return list;
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return null;
+		} finally {
+			
+		}
+	}	
+
 	//球队淘汰或者比赛结束，改变该球队在该比赛中的状态
 	public boolean updateTeamStatus(String gameName,String teamName,int rank) {
 		Connection con = DBHelper.connect();
