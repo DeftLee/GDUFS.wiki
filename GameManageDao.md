@@ -258,4 +258,56 @@ public class CreateGameDao {
 			
 		}
 	}
+
+//get到某个比赛中已经确定加入的队伍
+	public ArrayList getTeamAdded(String gameName) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		ArrayList list = new ArrayList();
+		String sql = "select * from gdufs.teamgame where gameName='"+gameName+"' and approval='已审核';";
+		
+		try {
+			stat = con.prepareStatement(sql);
+			ResultSet rs = stat.executeQuery();
+			while(rs.next()) {
+				list.add(rs.getString("teamName"));
+			}
+			return list;
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return null;
+		} finally {
+			
+		}
+	}
+	
+	//get可以加入某个比赛的剩下的其他队伍，下拉列表供用户选择
+	public ArrayList getTeamLeft(String teamType) {
+		Connection con = DBHelper.connect();
+		PreparedStatement stat = null;
+		ArrayList list = new ArrayList();
+		String sql = null;
+		if(teamType=="自由组队") {
+			sql = "select * from gdufs.user;";
+		}
+		else {
+			sql = "select * from gdufs.user where teamType='"+teamType+"';";
+		}
+		
+		try {
+			stat = con.prepareStatement(sql);
+			ResultSet rs = stat.executeQuery();
+			while(rs.next()) {
+				list.add(rs.getString("teamName"));
+			}
+			return list;
+		} catch (SQLException e) {
+			e.getStackTrace();
+			return null;
+		} finally {
+			
+		}
+	}
+	
+	//注：保留球队报名参加比赛的功能，删除主办方邀请球队的功能
 }
